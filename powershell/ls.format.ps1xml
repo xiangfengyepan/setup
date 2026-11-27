@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minimal default view for files and folders: a grid of "icon name", colored by the profile theme.
+     Loaded by setup.ps1 with Update-FormatData -PrependPath. The classic table stays available: ls | Format-Table -->
+<Configuration>
+  <ViewDefinitions>
+    <View>
+      <Name>MinimalChildren</Name>
+      <ViewSelectedBy>
+        <TypeName>System.IO.DirectoryInfo</TypeName>
+        <TypeName>System.IO.FileInfo</TypeName>
+      </ViewSelectedBy>
+      <WideControl>
+        <AutoSize />
+        <WideEntries>
+          <WideEntry>
+            <WideItem>
+              <ScriptBlock>Format-FileIcon $_</ScriptBlock>
+            </WideItem>
+          </WideEntry>
+        </WideEntries>
+      </WideControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>

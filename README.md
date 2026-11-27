@@ -1,0 +1,73 @@
+# setup
+
+My command-line setup for **PowerShell 7** (Windows) and **bash** (Linux).
+
+## Install
+
+### PowerShell 7 (Windows)
+
+```powershell
+git clone https://github.com/xiangfengyepan/setup.git $HOME\setup
+if (!(Test-Path $PROFILE)) { New-Item -Force $PROFILE | Out-Null }
+Add-Content $PROFILE "`n. `"$HOME\setup\powershell\setup.ps1`""
+. $PROFILE
+```
+
+### bash (Linux)
+
+```bash
+git clone https://github.com/xiangfengyepan/setup.git ~/setup
+echo 'source ~/setup/bash/setup.sh' >> ~/.bashrc
+source ~/.bashrc
+```
+
+## Animated prompt
+
+![Two-line prompt: moon icon, folder, git status, and live cpu, gpu, ram and network stats on the right](docs/prompt.svg)
+
+### Speed, stop and start
+
+| | PowerShell | bash |
+|---|---|---|
+| Icon every 200 ms, git and stats every 5 s | `Set-PromptSpeed 200 5` | `prompt_speed 200 5` |
+| Back to the defaults from the config file | `Set-PromptSpeed` | `prompt_speed` |
+| Pause the animation and refreshes | `Stop-PromptAnimation` | `prompt_anim_stop` |
+| Resume | `Start-PromptAnimation` | `prompt_anim_start` |
+
+## Configuration
+
+Colors, icons and speeds are in one config file per shell, loaded by the setup script. Edit it and open a new terminal.
+
+| | PowerShell (`powershell/config.ps1`) | bash (`bash/config.sh`) |
+|---|---|---|
+| Theme colors | `$ThemeRgb` | `THEME_RGB` |
+| Prompt icon set | `$PromptIcons` | `PROMPT_ICONS` |
+| Icon color(s), cycled every tick | `$PromptIconColors = @('Yellow')` | `PROMPT_ICON_COLORS=(yellow)` |
+| Icon speed (ms) | `$PromptIconMs = 500` | `PROMPT_ICON_MS=500` |
+| Git and stats refresh (s) | `$PromptRefreshSeconds = 5` | `PROMPT_REFRESH_SECONDS=5` |
+| Animation on/off | — | `PROMPT_ANIMATE=1` |
+| `ls` file icons | `$FileIcons` | — |
+
+### Icon sets
+
+Plain-text frames, shown one per tick in the icon color. Every set is ready in the config file as a commented line: comment the active one and uncomment the one you want.
+
+| Set | Frames |
+|---|---|
+| star (default) | `· ✢ ✳ ✶ ✻ ✽ ✻ ✶ ✳ ✢` |
+| moon | `◐ ◓ ◑ ◒` |
+| spinner | `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` |
+| orbit | `⠁ ⠂ ⠄ ⡀ ⢀ ⠠ ⠐ ⠈` |
+| arc | `◜ ◠ ◝ ◞ ◡ ◟` |
+| clock | `◴ ◷ ◶ ◵` |
+| pulse | `▁ ▂ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ ▂` |
+| dice | `⚀ ⚁ ⚂ ⚃ ⚄ ⚅` |
+| wave | `▁▃▅▇ ▃▅▇▅ ▅▇▅▃ ▇▅▃▁ ▅▃▁▃ ▃▁▃▅` |
+| progress | `▰▱▱▱ ▰▰▱▱ ▰▰▰▱ ▰▰▰▰ ▱▰▰▰ ▱▱▰▰ ▱▱▱▰ ▱▱▱▱` |
+| bounce | `●···· ·●··· ··●·· ···●· ····● ···●· ··●·· ·●···` |
+
+You can make your own: any list of frames that all have the same width.
+
+## Uninstall
+
+Remove the `setup.ps1` line from `$PROFILE`, or the `source ~/setup/bash/setup.sh` line from `~/.bashrc`, and open a new terminal.
