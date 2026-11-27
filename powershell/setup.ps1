@@ -46,12 +46,28 @@ function global:Format-FileIcon($item) {
 Update-FormatData -PrependPath (Join-Path $PSScriptRoot 'ls.format.ps1xml')
 
 # tree: folders and files as a tree, with the same icons and colors as ls. Folders first; hidden files only with -All.
-#   tree [path] [-Depth n] [-All] [-d] [-h]   -d folders only, -h file sizes (4.2K, 12M)
+#   tree [path] [-L n] [-a] [-d] [-h]   -L depth, -a hidden files, -d folders only, -h file sizes (4.2K, 12M)
+#   Short flags combine like on Linux (tree -dha, tree -L2); -Depth, -All, -DirsOnly, -Size also work.
 #   Windows-style arguments (tree /F, tree /A) run Windows' tree.com
 function global:tree {
-    param([string]$Path = '.', [int]$Depth = [int]::MaxValue, [switch]$All,
-          [Alias('d')][switch]$DirsOnly, [Alias('h')][switch]$Size)
-    if ($Path -like '/*') { & "$env:SystemRoot\System32\tree.com" $Path @args; return }
+    # arguments are read by hand: PowerShell's parameter binding cannot split combined flags like -dha
+    $Path = '.'; $Depth = [int]::MaxValue; $All = $false; $DirsOnly = $false; $Size = $false
+    for ($i = 0; $i -lt $args.Count; $i++) {
+        $a = "$($args[$i])"
+        if ($a -like '/*') { & "$env:SystemRoot\System32\tree.com" @args; return }
+        if ($a -match '^-(L|Depth)$') { $Depth = [int]$args[++$i] }
+        elseif ($a -match '^-L(\d+)$') { $Depth = [int]$Matches[1] }
+        elseif ($a -eq '-All') { $All = $true }
+        elseif ($a -eq '-DirsOnly') { $DirsOnly = $true }
+        elseif ($a -eq '-Size') { $Size = $true }
+        elseif ($a -cmatch '^-[adh]+$') {
+            foreach ($c in $a.Substring(1).ToCharArray()) {
+                if ($c -eq 'a') { $All = $true } elseif ($c -eq 'd') { $DirsOnly = $true } else { $Size = $true }
+            }
+        }
+        elseif ($a -like '-*') { Write-Error "tree: unknown option '$a' (use -L n, -a, -d, -h)"; return }
+        else { $Path = $a }
+    }
     $root = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
     $g = $global:Theme.Gray; $r = $global:Theme.Reset
     $counts = @(0, 0)   # folders, files

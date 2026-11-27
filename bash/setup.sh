@@ -81,16 +81,27 @@ function ls {
 # tree: folders and files as a tree, with the same icons and colors as ls. Folders first; hidden files only with -a.
 #   tree [dir] [-L depth] [-a] [-d] [-h]      other options, or output to a pipe, use the real tree when installed
 function tree {
-    local dir=. arg
+    local dir=. arg k
+    local -a split=()
     __p_tree_depth=999999; __p_tree_all=0; __p_tree_dirsonly=0; __p_tree_size=0
+    # combined short flags work like ls: -dha -> -d -h -a, -aL 2 -> -a -L 2
     for arg in "$@"; do
-        case $arg in -L|-a|-d|-h|--help|[0-9]*) ;; -*) command tree "$@"; return ;; esac
+        if [[ $arg =~ ^-[a-zA-Z]{2,}$ ]]; then
+            for (( k = 1; k < ${#arg}; k++ )); do split+=("-${arg:k:1}"); done
+        else
+            split+=("$arg")
+        fi
+    done
+    set -- "${split[@]}"
+    for arg in "$@"; do
+        case $arg in -L|-L[0-9]*|-a|-d|-h|--help|[0-9]*) ;; -*) command tree "$@"; return ;; esac
     done
     # type -P: only a real tree program counts (command -v would also find this function)
     if [[ ! -t 1 ]] && type -P tree >/dev/null; then command tree "$@"; return; fi
     while (( $# )); do
         case $1 in
             -L) __p_tree_depth=$2; shift 2 ;;
+            -L[0-9]*) __p_tree_depth=${1#-L}; shift ;;
             -a) __p_tree_all=1; shift ;;
             -d) __p_tree_dirsonly=1; shift ;;
             -h) __p_tree_size=1; shift ;;
