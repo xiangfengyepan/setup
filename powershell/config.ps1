@@ -13,7 +13,7 @@ $ThemeRgb = [ordered]@{
 
 # Prompt icon: plain-text frames, one per tick. Every frame of a set must have the same width.
 # To switch, comment the active line and uncomment another.
-$PromptIcons = @('·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢')                                 # star
+$PromptIcons = @('·', '✢', '✱', '✶', '✻', '✽', '✻', '✶', '✱', '✢')                                 # star
 # $PromptIcons = @('◐', '◓', '◑', '◒')                                                             # moon
 # $PromptIcons = @('⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏')                               # spinner
 # $PromptIcons = @('⠁', '⠂', '⠄', '⡀', '⢀', '⠠', '⠐', '⠈')                                         # orbit

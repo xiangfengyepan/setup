@@ -33,10 +33,10 @@
   <text x="20" y="66" class="gray">╭─</text>
   <g class="yellow">
     <text class="f f0" x="47" y="66">·</text><text class="f f1" x="47" y="66">✢</text>
-    <text class="f f2" x="47" y="66">✳</text><text class="f f3" x="47" y="66">✶</text>
+    <text class="f f2" x="47" y="66">✱</text><text class="f f3" x="47" y="66">✶</text>
     <text class="f f4" x="47" y="66">✻</text><text class="f f5" x="47" y="66">✽</text>
     <text class="f f6" x="47" y="66">✻</text><text class="f f7" x="47" y="66">✶</text>
-    <text class="f f8" x="47" y="66">✳</text><text class="f f9" x="47" y="66">✢</text>
+    <text class="f f8" x="47" y="66">✱</text><text class="f f9" x="47" y="66">✢</text>
   </g>
   <text x="65" y="66" class="blue">~/projects/app</text>
 

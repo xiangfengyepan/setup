@@ -8,7 +8,7 @@ declare -A THEME_RGB=(
 
 # Prompt icon: plain-text frames, one per tick. Every frame of a set must have the same width.
 # To switch, comment the active line and uncomment another.
-PROMPT_ICONS=(· ✢ ✳ ✶ ✻ ✽ ✻ ✶ ✳ ✢)                                     # star
+PROMPT_ICONS=(· ✢ ✱ ✶ ✻ ✽ ✻ ✶ ✱ ✢)                                     # star
 # PROMPT_ICONS=(◐ ◓ ◑ ◒)                                               # moon
 # PROMPT_ICONS=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)                                   # spinner
 # PROMPT_ICONS=(⠁ ⠂ ⠄ ⡀ ⢀ ⠠ ⠐ ⠈)                                       # orbit

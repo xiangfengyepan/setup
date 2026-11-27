@@ -46,20 +46,29 @@ function global:Format-FileIcon($item) {
 Update-FormatData -PrependPath (Join-Path $PSScriptRoot 'ls.format.ps1xml')
 
 # tree: folders and files as a tree, with the same icons and colors as ls. Folders first; hidden files only with -All.
-#   tree [path] [-Depth n] [-All]      Windows-style arguments (tree /F, tree /A) run Windows' tree.com
+#   tree [path] [-Depth n] [-All] [-d] [-h]   -d folders only, -h file sizes (4.2K, 12M)
+#   Windows-style arguments (tree /F, tree /A) run Windows' tree.com
 function global:tree {
-    param([string]$Path = '.', [int]$Depth = [int]::MaxValue, [switch]$All)
+    param([string]$Path = '.', [int]$Depth = [int]::MaxValue, [switch]$All,
+          [Alias('d')][switch]$DirsOnly, [Alias('h')][switch]$Size)
     if ($Path -like '/*') { & "$env:SystemRoot\System32\tree.com" $Path @args; return }
     $root = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
     $g = $global:Theme.Gray; $r = $global:Theme.Reset
     $counts = @(0, 0)   # folders, files
+    $hsize = {   # bytes -> tree -h style: 512, 4.2K, 12M
+        param([double]$n)
+        if ($n -lt 1024) { return "$n" }
+        $u = 0; while ($n -ge 1024 -and $u -lt 4) { $n /= 1024; $u++ }
+        $n.ToString($(if ($n -lt 10) { '0.0' } else { '0' }), [cultureinfo]::InvariantCulture) + 'BKMGT'[$u]
+    }
     $walk = {
         param($dir, $prefix, $level)
-        $items = @(Get-ChildItem -LiteralPath $dir.FullName -Force:$All -ErrorAction SilentlyContinue |
+        $items = @(Get-ChildItem -LiteralPath $dir.FullName -Force:$All -Directory:$DirsOnly -ErrorAction SilentlyContinue |
                    Sort-Object @{ Expression = { -not $_.PSIsContainer } }, Name)
         for ($i = 0; $i -lt $items.Count; $i++) {
             $item = $items[$i]; $last = $i -eq $items.Count - 1
-            "$g$prefix$(if ($last) { '└── ' } else { '├── ' })$r$(Format-FileIcon $item)"
+            $sz = if ($Size -and -not $item.PSIsContainer) { "  $g$(& $hsize $item.Length)$r" }
+            "$g$prefix$(if ($last) { '└── ' } else { '├── ' })$r$(Format-FileIcon $item)$sz"
             if ($item.PSIsContainer) {
                 $counts[0]++
                 # links are listed but not followed, so a link loop cannot recurse forever
@@ -70,7 +79,7 @@ function global:tree {
     Format-FileIcon $root
     & $walk $root '' 1
     ''
-    "$g$($counts[0]) folders, $($counts[1]) files$r"
+    if ($DirsOnly) { "$g$($counts[0]) folders$r" } else { "$g$($counts[0]) folders, $($counts[1]) files$r" }
 }
 
 # gcc / make compile errors

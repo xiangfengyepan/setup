@@ -79,12 +79,12 @@ function ls {
 }
 
 # tree: folders and files as a tree, with the same icons and colors as ls. Folders first; hidden files only with -a.
-#   tree [dir] [-L depth] [-a]      other options, or output to a pipe, use the real tree when it is installed
+#   tree [dir] [-L depth] [-a] [-d] [-h]      other options, or output to a pipe, use the real tree when installed
 function tree {
     local dir=. arg
-    __p_tree_depth=999999; __p_tree_all=0
+    __p_tree_depth=999999; __p_tree_all=0; __p_tree_dirsonly=0; __p_tree_size=0
     for arg in "$@"; do
-        case $arg in -L|-a|[0-9]*) ;; -*) command tree "$@"; return ;; esac
+        case $arg in -L|-a|-d|-h|--help|[0-9]*) ;; -*) command tree "$@"; return ;; esac
     done
     # type -P: only a real tree program counts (command -v would also find this function)
     if [[ ! -t 1 ]] && type -P tree >/dev/null; then command tree "$@"; return; fi
@@ -92,6 +92,14 @@ function tree {
         case $1 in
             -L) __p_tree_depth=$2; shift 2 ;;
             -a) __p_tree_all=1; shift ;;
+            -d) __p_tree_dirsonly=1; shift ;;
+            -h) __p_tree_size=1; shift ;;
+            --help)
+                printf '%s\n' 'tree [folder] [-L depth] [-a] [-d] [-h]' \
+                    '  -L n  only n levels deep        -a  include hidden files' \
+                    '  -d    folders only              -h  file sizes (4.2K, 12M)' \
+                    'Other options, or output to a pipe, run the system tree program.'
+                return ;;
             *) dir=$1; shift ;;
         esac
     done
@@ -103,18 +111,31 @@ function tree {
     printf '%s %s%s%s\n' "$__icon" "$__color" "$(basename "$(cd "$dir" && pwd)")" "$__p_rs"
     __p_tree "$dir" '' 1
     eval "$globs"
-    printf '\n%s%d folders, %d files%s\n' "${__p_c[gray]}" "$__p_tree_dirs" "$__p_tree_files" "$__p_rs"
+    if (( __p_tree_dirsonly )); then printf '\n%s%d folders%s\n' "${__p_c[gray]}" "$__p_tree_dirs" "$__p_rs"
+    else printf '\n%s%d folders, %d files%s\n' "${__p_c[gray]}" "$__p_tree_dirs" "$__p_tree_files" "$__p_rs"; fi
+}
+__p_hsize() {  # $1 = bytes -> REPLY in tree -h style: 512, 4.2K, 12M
+    local units=(B K M G T) u=1 t
+    if (( $1 < 1024 )); then REPLY=$1; return; fi
+    t=$(( $1 * 10 / 1024 ))   # tenths of the unit
+    while (( t >= 10240 && u < 4 )); do t=$(( t / 1024 )); (( u++ )); done
+    if (( t < 100 )); then REPLY="$(( t / 10 )).$(( t % 10 ))${units[u]}"; else REPLY="$(( (t + 5) / 10 ))${units[u]}"; fi
 }
 __p_tree() {  # $1 = folder, $2 = line prefix, $3 = level
-    local f __icon __color i last branch
+    local f __icon __color i last branch size
     local -a dirs=() files=() items
     for f in "$1"/*; do if [[ -d $f && ! -L $f ]]; then dirs+=("$f"); else files+=("$f"); fi; done
+    (( __p_tree_dirsonly )) && files=()
     items=("${dirs[@]}" "${files[@]}")
     for i in "${!items[@]}"; do
         f=${items[i]}; last=$(( i == ${#items[@]} - 1 ))
         if (( last )); then branch='└── '; else branch='├── '; fi
         __p_file_style "$f"
-        printf '%s%s%s%s%s %s%s%s\n' "${__p_c[gray]}" "$2" "$branch" "$__p_rs" "$__icon" "$__color" "${f##*/}" "$__p_rs"
+        size=
+        if (( __p_tree_size )) && [[ -f $f ]]; then
+            __p_hsize "$(stat -c %s -- "$f" 2>/dev/null || wc -c < "$f")"; size="  ${__p_c[gray]}$REPLY$__p_rs"
+        fi
+        printf '%s%s%s%s%s %s%s%s%s\n' "${__p_c[gray]}" "$2" "$branch" "$__p_rs" "$__icon" "$__color" "${f##*/}" "$__p_rs" "$size"
         if [[ -d $f && ! -L $f ]]; then
             (( __p_tree_dirs++ ))
             # links are listed but not followed, so a link loop cannot recurse forever

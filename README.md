@@ -54,7 +54,7 @@ Plain-text frames, shown one per tick in the icon color. Every set is ready in t
 
 | Set | Frames |
 |---|---|
-| star (default) | `· ✢ ✳ ✶ ✻ ✽ ✻ ✶ ✳ ✢` |
+| star (default) | `· ✢ ✱ ✶ ✻ ✽ ✻ ✶ ✱ ✢` |
 | moon | `◐ ◓ ◑ ◒` |
 | spinner | `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` |
 | orbit | `⠁ ⠂ ⠄ ⡀ ⢀ ⠠ ⠐ ⠈` |
