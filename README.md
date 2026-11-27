@@ -7,17 +7,17 @@ My command-line setup for **PowerShell 7** (Windows) and **bash** (Linux).
 ### PowerShell 7 (Windows)
 
 ```powershell
-git clone https://github.com/xiangfengyepan/setup.git $HOME\setup
+git clone https://github.com/xiangfengyepan/setup.git $HOME\.xf-setup
 if (!(Test-Path $PROFILE)) { New-Item -Force $PROFILE | Out-Null }
-Add-Content $PROFILE "`n. `"$HOME\setup\powershell\setup.ps1`""
+if (!(Select-String -Quiet -SimpleMatch '.xf-setup' $PROFILE)) { Add-Content $PROFILE "`n. `"$HOME\.xf-setup\powershell\setup.ps1`"" }
 . $PROFILE
 ```
 
 ### bash (Linux)
 
 ```bash
-git clone https://github.com/xiangfengyepan/setup.git ~/setup
-echo 'source ~/setup/bash/setup.sh' >> ~/.bashrc
+git clone https://github.com/xiangfengyepan/setup.git ~/.xf-setup
+grep -qF '.xf-setup/bash/setup.sh' ~/.bashrc || echo 'source ~/.xf-setup/bash/setup.sh' >> ~/.bashrc
 source ~/.bashrc
 ```
 
@@ -70,4 +70,4 @@ You can make your own: any list of frames that all have the same width.
 
 ## Uninstall
 
-Remove the `setup.ps1` line from `$PROFILE`, or the `source ~/setup/bash/setup.sh` line from `~/.bashrc`, and open a new terminal.
+Remove the `.xf-setup` line from `$PROFILE`, or the `source ~/.xf-setup/bash/setup.sh` line from `~/.bashrc`, delete the `.xf-setup` folder, and open a new terminal.
