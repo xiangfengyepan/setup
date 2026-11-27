@@ -48,7 +48,12 @@ __p_file_style() {  # $1 = path -> sets __icon and __color
     esac
 }
 
-ls() {
+# Most distro .bashrc files define alias ls='ls --color=auto'. Aliases expand while bash reads a line,
+# so "ls() {" would become "ls --color=auto() {" (a syntax error), and the alias would also hide these
+# functions. Drop the aliases first and use the "function" keyword, which is never alias-expanded.
+unalias ls tree 2>/dev/null
+
+function ls {
     if [[ ! -t 1 || $# -gt 1 || $1 == -* || ( $# -eq 1 && ! -d $1 ) ]]; then
         command ls --color=auto "$@"; return
     fi
@@ -75,7 +80,7 @@ ls() {
 
 # tree: folders and files as a tree, with the same icons and colors as ls. Folders first; hidden files only with -a.
 #   tree [dir] [-L depth] [-a]      other options, or output to a pipe, use the real tree when it is installed
-tree() {
+function tree {
     local dir=. arg
     __p_tree_depth=999999; __p_tree_all=0
     for arg in "$@"; do
