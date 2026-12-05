@@ -3,6 +3,14 @@
 
 [[ $- == *i* ]] || return 0   # interactive shells only
 
+# zsh (the macOS default) has its own version; macOS's /bin/bash is 3.2, too old for this file.
+if [[ -z $BASH_VERSION ]]; then
+    echo 'xf-setup: bash/setup.sh is for bash. In zsh use: source ~/.xf-setup/zsh/setup.zsh' >&2; return 0
+fi
+if (( BASH_VERSINFO[0] < 4 )); then
+    echo "xf-setup: needs bash 4 or newer (this is $BASH_VERSION). On macOS use zsh/setup.zsh, or brew install bash." >&2; return 0
+fi
+
 # Colors, icons and speeds live in config.sh next to this file.
 source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 

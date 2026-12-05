@@ -1,6 +1,6 @@
 # setup
 
-My command-line setup for **PowerShell 7** (Windows) and **bash** (Linux).
+My command-line setup for **PowerShell 7** (Windows), **zsh** (macOS) and **bash** (Linux).
 
 ## Install
 
@@ -12,6 +12,18 @@ if (!(Test-Path $PROFILE)) { New-Item -Force $PROFILE | Out-Null }
 if (!(Select-String -Quiet -SimpleMatch '.xf-setup' $PROFILE)) { Add-Content $PROFILE "`n. `"$HOME\.xf-setup\powershell\setup.ps1`"" }
 . $PROFILE
 ```
+
+### zsh (macOS)
+
+zsh is the default shell on macOS. `bash/setup.sh` does not work there (it needs bash 4+, macOS ships 3.2), so load the zsh version from `~/.zshrc`:
+
+```zsh
+git clone https://github.com/xiangfengyepan/setup.git ~/.xf-setup
+grep -qF '.xf-setup/zsh/setup.zsh' ~/.zshrc 2>/dev/null || echo 'source ~/.xf-setup/zsh/setup.zsh' >> ~/.zshrc
+source ~/.zshrc
+```
+
+It also works with zsh on Linux. The colors use 24-bit RGB: use iTerm2, Ghostty, WezTerm, Kitty, or a Terminal.app that supports true color.
 
 ### bash (Linux)
 
@@ -27,7 +39,7 @@ source ~/.bashrc
 
 ### Speed, stop and start
 
-| | PowerShell | bash |
+| | PowerShell | bash and zsh |
 |---|---|---|
 | Icon every 200 ms, git and stats every 5 s | `Set-PromptSpeed 200 5` | `prompt_speed 200 5` |
 | Back to the defaults from the config file | `Set-PromptSpeed` | `prompt_speed` |
@@ -38,7 +50,7 @@ source ~/.bashrc
 
 Colors, icons and speeds are in one config file per shell, loaded by the setup script. Edit it and open a new terminal.
 
-| | PowerShell (`powershell/config.ps1`) | bash (`bash/config.sh`) |
+| | PowerShell (`powershell/config.ps1`) | bash (`bash/config.sh`) and zsh (`zsh/config.zsh`) |
 |---|---|---|
 | Theme colors | `$ThemeRgb` | `THEME_RGB` |
 | Prompt icon set | `$PromptIcons` | `PROMPT_ICONS` |
@@ -70,4 +82,4 @@ You can make your own: any list of frames that all have the same width.
 
 ## Uninstall
 
-Remove the `.xf-setup` line from `$PROFILE`, or the `source ~/.xf-setup/bash/setup.sh` line from `~/.bashrc`, delete the `.xf-setup` folder, and open a new terminal.
+Remove the `.xf-setup` line from `$PROFILE`, `~/.zshrc` or `~/.bashrc`, delete the `.xf-setup` folder, and open a new terminal.
