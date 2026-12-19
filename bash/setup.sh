@@ -346,8 +346,20 @@ __p_prompt() {
 [[ $PROMPT_COMMAND == *__p_prompt* ]] || PROMPT_COMMAND="__p_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 trap '__p_stop; rm -f "$__p_state"' EXIT
 
+# Space stops the animator once the input is half a row long, before it can wrap: past that the
+# cursor is no longer on the input's first row and the relative drawing would land on the wrong one.
+__p_space() {
+    READLINE_LINE="${READLINE_LINE:0:READLINE_POINT} ${READLINE_LINE:READLINE_POINT}"
+    (( READLINE_POINT++ ))
+    (( ${#READLINE_LINE} * 2 >= ${COLUMNS:-80} )) && __p_stop
+}
+
 # Enter stops the animator before the command runs, so it never writes into command output.
-# Long input scrolls sideways instead of wrapping, which keeps the relative drawing on the right row.
+# A paste stops it first too (pastes are often long), then reads the pasted text as usual.
+# Long input wraps onto more rows, so a long command stays whole on screen and when copied.
 bind -x '"\C-x\C-p": __p_stop'
 bind '"\C-m": "\C-x\C-p\C-j"'
-bind 'set horizontal-scroll-mode on'
+bind '"\C-x\C-b": bracketed-paste-begin'
+bind '"\e[200~": "\C-x\C-p\C-x\C-b"'
+bind -x '" ": __p_space'
+bind 'set horizontal-scroll-mode off'
